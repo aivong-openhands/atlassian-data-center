@@ -69,3 +69,17 @@ terraform apply <WORKSPACE_NAME>.out
 ```
 
 After apply, Terraform outputs the `app_url` where the product is accessible.
+
+### Shared-home storage
+
+Shared home uses a persistent volume, including for a single replica. Bitbucket
+stores Git repositories there; an `emptyDir` loses them when the pod is replaced.
+The defaults allocate `50Gi` on `standard-rwo` with `ReadWriteOnce` access. For
+multiple replicas, set `shared_storage_access_mode = "ReadWriteMany"` and
+`shared_storage_class` to an RWX-capable storage class provisioned in the cluster.
+
+For existing deployments using `emptyDir`, back up and copy shared-home contents
+to the new PVC before applying this change: the rollout replaces the pod and
+deletes the old temporary volume. Also back up the database and local home using
+the product's backup procedure. Changing the volume does not recover files
+already lost in a previous pod replacement.

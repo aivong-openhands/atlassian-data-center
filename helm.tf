@@ -73,12 +73,15 @@ resource "helm_release" "app" {
           }
         }
         sharedHome = {
-          # Use emptyDir for single-replica deployment (no RWX storage needed)
-          customVolume = {
-            emptyDir = {}
-          }
           persistentVolumeClaim = {
-            create = false
+            create           = true
+            storageClassName = var.shared_storage_class
+            accessMode       = var.shared_storage_access_mode
+            resources = {
+              requests = {
+                storage = var.shared_storage_size
+              }
+            }
           }
         }
       }
@@ -86,6 +89,13 @@ resource "helm_release" "app" {
   ]
 
   timeout = 900
+
+  lifecycle {
+    precondition {
+      condition     = var.replicas <= 1 || var.shared_storage_access_mode == "ReadWriteMany"
+      error_message = "Multiple replicas require ReadWriteMany shared storage and a storage class that supports it."
+    }
+  }
 
   depends_on = [
     kubernetes_namespace.app,
