@@ -113,6 +113,23 @@ variable "shared_storage_size" {
   default     = "50Gi"
 }
 
+variable "shared_storage_class" {
+  description = "Storage class for shared home; multiple replicas require an RWX-capable class"
+  type        = string
+  default     = "standard-rwo"
+}
+
+variable "shared_storage_access_mode" {
+  description = "Shared home PVC access mode"
+  type        = string
+  default     = "ReadWriteOnce"
+
+  validation {
+    condition     = contains(["ReadWriteOnce", "ReadWriteMany"], var.shared_storage_access_mode)
+    error_message = "Shared home must use ReadWriteOnce or ReadWriteMany."
+  }
+}
+
 variable "cpu_request" {
   description = "CPU request for product container"
   type        = string
