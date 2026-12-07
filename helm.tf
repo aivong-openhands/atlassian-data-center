@@ -92,7 +92,7 @@ resource "helm_release" "app" {
 
   lifecycle {
     precondition {
-      condition     = var.replicas == 1 || var.shared_storage_access_mode == "ReadWriteMany"
+      condition     = var.replicas <= 1 || var.shared_storage_access_mode == "ReadWriteMany"
       error_message = "Multiple replicas require ReadWriteMany shared storage and a storage class that supports it."
     }
   }
